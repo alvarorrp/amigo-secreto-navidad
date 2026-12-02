@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--n1:#0e3a33;--n2:#06201c;--snow:#fff8ec;--ink:#173027;--red:#e5383b;--gold:#f6c453;--mint:#7fd8b4;--mute:#a9c4ba}
+:root{--sat:max(env(safe-area-inset-top),var(--satjs,0px));--n1:#0e3a33;--n2:#06201c;--snow:#fff8ec;--ink:#173027;--red:#e5383b;--gold:#f6c453;--mint:#7fd8b4;--mute:#a9c4ba}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--n2)}
 [hidden]{display:none!important}
@@ -277,7 +277,7 @@ button.orn.c{padding-right:0}button.orn.c::after{content:none}
 .sndfab{position:fixed;left:14px;bottom:14px;z-index:45}
 .mute{position:fixed;top:12px;right:12px;z-index:55}
 /* ===== Layout a pantalla completa, sin scroll ===== */
-body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;height:var(--apph,100dvh);overflow:hidden}
 .demo{flex:none;font-size:13px;padding:5px 12px}
 .app{flex:1;min-height:0;max-width:none;width:100%;padding:0}
 .view.on{display:flex}
@@ -440,9 +440,11 @@ body:has(.screen.on) .moon{right:auto;left:57%;top:96px;width:56px;height:56px}
 .wf-host:empty{display:none}.wf-host.bad{color:#c52a2d;background:#e5383b1c}
 .wcardf .plus{flex:none;align-self:stretch;width:54px;height:auto;min-height:96px;border-radius:18px;font:700 30px/1 Fredoka,sans-serif;display:grid;place-items:center;border:0;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 6px 16px #e5383b55}
 .wcardf .plus:hover{filter:brightness(1.08)}
-#tabMine{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}
-#tabMine>.wlist{flex:none;overflow:visible;min-height:0}
-#tabMine>.wform{position:sticky;bottom:0;z-index:2;margin-top:auto;padding-top:10px;background:linear-gradient(#0b2b2500,#0b2b25 12px)}
+/* La lista hace scroll; el formulario queda SIEMPRE fijo abajo (sin depender de position:sticky) */
+#tabMine{overflow:hidden}
+#tabMine>.phead,#tabMine>.tag{flex:none}
+#tabMine>.wlist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent;-webkit-overflow-scrolling:touch}
+#tabMine>.wform{flex:none;position:relative;z-index:2;padding-top:4px}
 #tabMine>.wform .toast{margin:0}
 @media(max-width:600px){#tabMine>.tag{display:none}#tHome{font-size:13px}}
 .wf-links{padding-top:4px;padding-bottom:6px}
@@ -512,10 +514,10 @@ body:has(.screen.on) .moon{right:auto;left:57%;top:96px;width:56px;height:56px}
 .sheet input[type=date],.sheet input[type=time],.sheet select{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:14px;border:2px solid #e6dccb;background:#fff;color:#173027;min-height:46px}
 .sheet-hint{font-size:13px;color:#5b6f66;margin:6px 0 0}
 /* invitación */
-.invite{position:fixed;inset:0;z-index:58;display:none;place-items:center;overflow:auto;background:radial-gradient(circle at 50% 35%,#1b4a3f,#04140f 70%);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.invite{position:fixed;inset:0;z-index:58;display:none;place-items:center;overflow:auto;background:radial-gradient(circle at 50% 35%,#1b4a3f,#04140f 70%);padding:max(16px,var(--sat)) 16px max(16px,env(safe-area-inset-bottom))}
 .invite.on{display:grid;animation:fade .45s}
 .iv-rays{position:fixed;inset:-40vmax;background:repeating-conic-gradient(#f6c4530f 0 9deg,transparent 9deg 18deg);animation:rot 40s linear infinite;pointer-events:none}
-.iv-lights{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding-top:calc(6px + env(safe-area-inset-top));border-top:2px solid #ffffff2e;pointer-events:none}
+.iv-lights{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding-top:calc(6px + var(--sat));border-top:2px solid #ffffff2e;pointer-events:none}
 .iv-lights i{width:12px;height:17px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 14px 4px var(--c);animation:flick 1.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.23s);margin-top:4px}
 .iv-in{position:relative;width:min(560px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,14px)}
 .iv-kicker{margin:0;color:var(--gold);font:800 clamp(12px,1.8vh,14px) Nunito;text-transform:uppercase;letter-spacing:.14em;animation:sceneIn .6s .1s both}
@@ -567,7 +569,7 @@ body:has(.screen.on) .moon{right:auto;left:57%;top:96px;width:56px;height:56px}
 .cine .acts{position:sticky;bottom:0;z-index:4;padding:14px 0 calc(4px + env(safe-area-inset-bottom));background:none}
 .cine-in{padding-bottom:0!important}
 @media(max-width:600px){
- .pk-in{gap:8px;justify-content:flex-start;padding-top:max(14px,env(safe-area-inset-top))}
+ .pk-in{gap:8px;justify-content:flex-start;padding-top:max(14px,var(--sat))}
  .pk-in h2{font-size:24px}.pk-in>.tag{font-size:13px;line-height:1.35}
  .pk-prev{gap:12px}.pk-big{width:min(110px,15vh)}.pk-name{font-size:26px}
  .pk-grid{gap:6px}.pk{padding:4px 2px 6px;border-radius:16px}
@@ -611,7 +613,7 @@ body:has(.screen.on) .sndfab{display:none!important}
 .demo .sh{display:none}
 .zoom{position:absolute;left:4px;bottom:4px;z-index:4;display:none;background:#0b2b25d9;box-shadow:inset 0 0 0 1.5px #ffffff3a}
 .stagearea.tiny .zoom{display:inline-flex}
-.treefull{position:fixed;inset:0;z-index:47;display:none;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(120% 80% at 50% 0%,#0e3a33f7,#06201cfa 70%);padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.treefull{position:fixed;inset:0;z-index:47;display:none;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(120% 80% at 50% 0%,#0e3a33f7,#06201cfa 70%);padding:max(12px,var(--sat)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .treefull.on{display:grid;animation:fade .3s}
 .tf-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tf-top .lt.sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -623,16 +625,17 @@ body:has(.screen.on) .sndfab{display:none!important}
 .pc .acts .btn.ic svg{width:18px;height:18px}
 .user .ru{display:inline-flex;align-items:center;gap:4px}.user .ru svg{width:15px;height:15px}
 /* ===== Responsive: áreas seguras, tamaños y orientación ===== */
-.demo{padding-top:calc(4px + env(safe-area-inset-top))}
+.demo{padding-top:calc(4px + var(--sat))}
 .app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 .screen.on{padding-bottom:max(12px,env(safe-area-inset-bottom))}
-.demo[hidden]+canvas+canvas~.app .screen.on,.demo[hidden]~.app .screen.on{padding-top:max(10px,env(safe-area-inset-top))}
+.demo[hidden]+canvas+canvas~.app .screen.on,.demo[hidden]~.app .screen.on{padding-top:max(10px,var(--sat))}
+.demo[hidden]~.app #vLanding.on,.demo[hidden]~.app #vLogin.on{padding-top:max(8px,var(--sat))}
 #vLanding.on,#vLogin.on{padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .sndfab{bottom:calc(14px + env(safe-area-inset-bottom));left:calc(14px + env(safe-area-inset-left))}
 .sheet{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
 .cine-in{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-.mute{top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
-.pk-in{padding-bottom:calc(22px + env(safe-area-inset-bottom));padding-top:calc(18px + env(safe-area-inset-top))}
+.mute{top:calc(12px + var(--sat));right:calc(12px + env(safe-area-inset-right))}
+.pk-in{padding-bottom:calc(22px + env(safe-area-inset-bottom));padding-top:calc(18px + var(--sat))}
 #discover{line-height:1.15;text-wrap:balance}
 /* tablets en vertical: árbol más grande */
 @media(min-width:600px) and (max-width:820px){
@@ -670,7 +673,7 @@ body:has(.screen.on) .sndfab{display:none!important}
  .panel>.acts .btn{min-height:44px;font-size:13px!important;padding:6px!important;line-height:1.1}
  .stage{width:min(220px,22vh)!important;height:min(220px,22vh)!important}
  .wcard{padding:6px 10px;font-size:13px}.wout h3{font-size:15px;margin:0}.pre{font-size:16px}
- .cine-in{padding-top:max(10px,env(safe-area-inset-top))}
+ .cine-in{padding-top:max(10px,var(--sat))}
  .cine .acts .btn{min-height:42px}
 }
 @media(max-height:600px){
@@ -957,6 +960,36 @@ body:has(.screen.on) .sndfab{display:none!important}
   <button class="btn done" id="closeSheet" type="button">Listo</button>
 </div>
 
+<script>
+/* Margen superior seguro: algunos iPhone (iOS 26 Safari, apps web) dibujan la página
+   bajo la barra de estado y reportan env(safe-area-inset-top)=0. Lo detectamos y compensamos. */
+(function(){
+  var R=document.documentElement;
+  function fix(){
+    var v=0,ua=navigator.userAgent;
+    var ios=/iP(hone|od|ad)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(ios&&document.body){
+      var p=document.createElement('div');
+      p.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+      document.body.appendChild(p);var env=p.offsetHeight;p.remove();
+      var W=innerWidth,H=innerHeight,portrait=H>W;
+      if(env<20&&portrait){
+        var sh=Math.max(screen.width,screen.height);
+        var bar=sh>=852?59:sh>=812?47:20;           /* Dynamic Island / notch / clásico */
+        var standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+        var gap=sh-H;                                 /* lo que ocupa Safari fuera de la página */
+        if(standalone||gap<bar+75)v=bar;              /* la página empieza bajo la barra de estado */
+      }
+    }
+    R.style.setProperty('--satjs',v+'px');
+    /* alto visible real: algunos navegadores Android (p. ej. Samsung Internet) calculan mal 100dvh */
+    R.style.setProperty('--apph',innerHeight+'px');
+  }
+  fix();addEventListener('DOMContentLoaded',fix);addEventListener('resize',fix);
+  addEventListener('orientationchange',function(){setTimeout(fix,350)});
+  if(window.visualViewport)visualViewport.addEventListener('resize',fix);
+})();
+</script>
 <script src="config.js"></script>
 <script src="avatars.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
