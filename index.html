@@ -277,6 +277,7 @@ button.orn.c{padding-right:0}button.orn.c::after{content:none}
 .sndfab{position:fixed;left:14px;bottom:14px;z-index:45}
 .mute{position:fixed;top:12px;right:12px;z-index:55}
 /* ===== Layout a pantalla completa, sin scroll ===== */
+.ver{position:fixed;left:0;right:0;top:calc(var(--apph,100dvh) - 12px);z-index:3;text-align:center;font:700 10px/1 Nunito,sans-serif;letter-spacing:.04em;color:#fff8ec;opacity:.42;pointer-events:none}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;height:var(--apph,100dvh);overflow:hidden}
 .demo{flex:none;font-size:13px;padding:5px 12px}
 .app{flex:1;min-height:0;max-width:none;width:100%;padding:0}
@@ -756,6 +757,7 @@ body:has(.screen.on) .sndfab{display:none!important}
   <svg class="f2" viewBox="0 0 1200 200" preserveAspectRatio="none"><g fill="#06201c" id="pines2"></g><path d="M0 200V160Q300 130 600 158T1200 150V200z" fill="#e9efe9" opacity=".9"/></svg>
 </div>
 
+<div class="ver" id="appVer" aria-hidden="true"></div>
 <div class="app">
   <!-- INICIO -->
   <section class="view" id="vLanding">
@@ -978,17 +980,34 @@ body:has(.screen.on) .sndfab{display:none!important}
         var bar=sh>=852?59:sh>=812?47:20;           /* Dynamic Island / notch / clásico */
         var standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
         var gap=sh-H;                                 /* lo que ocupa Safari fuera de la página */
-        if(standalone||gap<bar+75)v=bar;              /* la página empieza bajo la barra de estado */
+        var sv=+((ua.match(/Version\/(\d+)/)||[])[1]||0), osv=+((ua.match(/OS (\d+)_/)||[])[1]||0);
+        var ios26=sv>=26||osv>=26;                    /* Safari 26+: dibuja la página bajo la isla */
+        if(standalone||ios26||gap<bar+75)v=bar;       /* la página empieza bajo la barra de estado */
       }
     }
     R.style.setProperty('--satjs',v+'px');
     /* alto visible real: algunos navegadores Android (p. ej. Samsung Internet) calculan mal 100dvh */
-    R.style.setProperty('--apph',innerHeight+'px');
+    /* alto visible real = el menor entre 100dvh e innerHeight.
+       Samsung Internet puede dar un 100dvh mayor a lo visible; Safari (iOS 26) da un innerHeight
+       que incluye la zona tapada por su barra flotante. Con el mínimo, nada queda escondido. */
+    if(document.body){
+      var q=document.createElement('div');
+      q.style.cssText='position:fixed;top:0;left:0;width:1px;height:100dvh;visibility:hidden;pointer-events:none';
+      document.body.appendChild(q);var dvh=q.offsetHeight;q.remove();
+      var h=Math.min(dvh||innerHeight,innerHeight);
+      if(window.visualViewport&&visualViewport.scale<=1.01)h=Math.min(h,Math.round(visualViewport.height));
+      R.style.setProperty('--apph',h+'px');
+    }
   }
   fix();addEventListener('DOMContentLoaded',fix);addEventListener('resize',fix);
   addEventListener('orientationchange',function(){setTimeout(fix,350)});
   if(window.visualViewport)visualViewport.addEventListener('resize',fix);
 })();
+</script>
+<script>
+/* Versión visible en la app: súbela en cada publicación */
+window.APP_VERSION='v1.4 · 02 dic 2026';
+document.getElementById('appVer').textContent=window.APP_VERSION;
 </script>
 <script src="config.js"></script>
 <script src="avatars.js"></script>
